@@ -43,7 +43,7 @@ func (m *SnippetModel) GetByID(id int) (Snippet, error) {
 }
 
 func (m *SnippetModel) GetRecent() ([]Snippet, error) {
-	stmt := `SELECT * FROM snippets ORDER BY id DESC LIMIT 10`
+	stmt := `SELECT id, title, content, created, expires FROM snippets WHERE expires > now() ORDER BY id DESC LIMIT 10`
 	var snippetArr []Snippet
 
 	rows, err := m.DB.Query(stmt)
@@ -61,5 +61,9 @@ func (m *SnippetModel) GetRecent() ([]Snippet, error) {
 		snippetArr = append(snippetArr, s)
 	}
 
+	err = rows.Err()
+	if err != nil {
+		return nil, err
+	}
 	return snippetArr, nil
 }

@@ -1,1 +1,5 @@
-<h1>AAAAAA</h1>
+{{range .}}
+<h1><a href="/snippet/view/{{.ID}}">{{.Title}}</a></h1>
+<h2>{{.Content}}</h2>
+<h3>{{.CreatedAt}}</h3>
+{{end}}

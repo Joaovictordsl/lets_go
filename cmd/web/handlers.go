@@ -64,31 +64,22 @@ func (app *application) snippetCreatePost(w http.ResponseWriter, r *http.Request
 }
 
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
+	recentSnippets, err := app.snippets.GetRecent()
+	if err != nil {
+		app.serverError(w, r, err)
+		return
+
+	}
 	ts, err := template.ParseFiles("./ui/html/pages/home.tmpl")
 	if err != nil {
 		app.serverError(w, r, err)
 		return
 	}
-	err = ts.Execute(w, nil)
+	err = ts.Execute(w, recentSnippets)
 	if err != nil {
 		app.serverError(w, r, err)
 		return
 	}
-
-	recentSnippets, err := app.snippets.GetRecent()
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-
-			http.NotFound(w, r)
-			return
-
-		}
-		app.serverError(w, r, err)
-		return
-
-	}
-
-	fmt.Fprintf(w, "%+v", recentSnippets)
 }
 
 func (app *application) teaPot(w http.ResponseWriter, r *http.Request) {
